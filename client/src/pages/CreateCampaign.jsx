@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ethers } from 'ethers';
 import { useStateContext } from '../context';
 import { money } from '../assets';
-import { CustomButton,FormField  } from '../components';
+import { CustomButton, FormField, Loader } from '../components';
 import { checkIfImage } from '../utils';
 
 const CreateCampaign = () => {
@@ -18,7 +18,7 @@ const CreateCampaign = () => {
     deadline: '',
     image: ''
   });
-
+console.log("form", form);
   const handleFormFieldChange = (fieldName, e) => {
     setForm({ ...form, [fieldName]: e.target.value })
   }
@@ -29,19 +29,37 @@ const CreateCampaign = () => {
     checkIfImage(form.image, async (exists) => {
       if(exists) {
         setIsLoading(true)
-        await createCampaign({ ...form, target: ethers.utils.parseUnits(form.target, 18)})
-        setIsLoading(false);
-        navigate('/');
+        try {
+          // `createCampaign` in context awaits the tx to be mined and returns the receipt.
+          const receipt = await createCampaign({ ...form });
+
+          console.log('Create receipt:', receipt);
+          if (receipt && receipt.transactionHash) {
+            alert('Campaign created — tx: ' + receipt.transactionHash);
+          } else {
+            alert('Campaign creation transaction sent. It may take a minute to appear.');
+          }
+
+          // small delay to allow indexing / propagation
+          await new Promise((res) => setTimeout(res, 1500));
+
+          setIsLoading(false);
+          navigate('/');
+        } catch (error) {
+          console.error('Create campaign failed:', error);
+          setIsLoading(false);
+          alert('Failed to create campaign. See console for details.');
+        }
       } else {
         alert('Provide valid image URL')
         setForm({ ...form, image: '' });
       }
     })
   }
-
+console.log("createCampaign", createCampaign);
   return (
     <div className="bg-[#1c1c24] flex justify-center items-center flex-col rounded-[10px] sm:p-10 p-4">
-      {isLoading && <Loader />}
+  {isLoading && <Loader message="Waiting for transaction confirmation — this may take a minute" />}
       <div className="flex justify-center items-center p-[16px] sm:min-w-[380px] bg-[#3a3a43] rounded-[10px]">
         <h1 className="font-epilogue font-bold sm:text-[25px] text-[18px] leading-[38px] text-white">Start a Campaign</h1>
       </div>

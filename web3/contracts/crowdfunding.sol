@@ -20,7 +20,7 @@ function createCampaign(address _owner, string memory _title, string memory _des
     public returns (uint256) {
         Campaign storage campaign  =  campaigns[numberOfCampaigns];
         // is everything okay?
-        require (campaign.deadline < block.timestamp, "The deadline should be a date in future.");
+        require (_deadline > block.timestamp, "The deadline should be a date in future.");
         campaign.owner = _owner;
         campaign.title = _title;
         campaign.description = _description;

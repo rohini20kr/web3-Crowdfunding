@@ -1,25 +1,17 @@
-require("@matterlabs/hardhat-zksync-solc");
-require("@matterlabs/hardhat-zksync-verify");
-
+require("@nomiclabs/hardhat-waffle");
+require("@nomiclabs/hardhat-ethers");
+require("dotenv").config();
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
-  zksolc: {
-    version: "1.4.1",
-    compilerSource: "binary",
-    defaultNetwork : 'Holesky',
-    networks : {
-      hardhat : {},
-      Holesky : {
-        url : 'https://eth-holesky.g.alchemy.com/v2/HpU9LH8Ee5ONCrJ6DTJWT',
-        accounts : ['0x${process.env.PRIVATE_KEY}']
-      }
-    },
+  solidity: {
+    version: "0.8.9",
     settings: {
       optimizer: {
         enabled: true,
-      },
-    },
+        runs: 200
+      }
+    }
   },
   networks: {
     zkSyncSepoliaTestnet: {
@@ -37,6 +29,13 @@ module.exports = {
       chainId: 324,
       verifyURL:
         "https://zksync2-mainnet-explorer.zksync.io/contract_verification",
+    },
+
+    // 🟣 Holesky testnet (Ethereum)
+    Holesky: {
+      url: "https://eth-holesky.g.alchemy.com/v2/HpU9LH8Ee5ONCrJ6DTJWT",
+      accounts: [process.env.PRIVATE_KEY], // ✅ Correct environment usage
+      chainId: 17000,
     },
   },
   paths: {

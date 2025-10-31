@@ -9,14 +9,26 @@ const Home = () => {
   const { address, contract, getCampaigns } = useStateContext();
 
   const fetchCampaigns = async () => {
-    setIsLoading(true);
-    const data = await getCampaigns();
-    setCampaigns(data);
-    setIsLoading(false);
+    try {
+      setIsLoading(true);
+      console.log('Fetching campaigns...');
+      console.log('Contract status:', !!contract);
+      const data = await getCampaigns();
+      console.log('Fetched data:', data);
+      setCampaigns(data);
+    } catch (error) {
+      console.error('Error in fetchCampaigns:', error);
+      setCampaigns([]);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   useEffect(() => {
-    if(contract) fetchCampaigns();
+    console.log('Home useEffect - Contract:', !!contract);
+    if(contract) {
+      fetchCampaigns();
+    }
   }, [address, contract]);
 
   return (
